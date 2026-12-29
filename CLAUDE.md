@@ -22,7 +22,7 @@ pytest                               # run tests
 pytest tests/test_file.py::test_name # run a single test
 ```
 
-pytest and pytest-flask are installed, but there is no `tests/` folder yet. There is no linter configured.
+Tests live in `tests/`. `pytest.ini` puts the app folder on the import path. `tests/conftest.py` points `database.db.DB_PATH` at a temp file before importing `app`, and gives each test a fresh seeded database through pytest-flask's `app` fixture. Tests never touch the real `expense_tracker.db`. There is no linter configured.
 
 `expense_tracker.db` is created in the inner folder on startup and is gitignored. Delete it to reset to the seed data.
 
