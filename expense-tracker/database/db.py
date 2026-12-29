@@ -95,6 +95,32 @@ def create_user(name, email, password):
         conn.close()
 
 
+def get_expense_summary(user_id):
+    """Return {count, total, top_category} for this user's expenses.
+
+    total is 0.0 and top_category is None when the user has no expenses.
+    """
+    conn = get_db()
+    try:
+        row = conn.execute(
+            "SELECT COUNT(*) AS count, COALESCE(SUM(amount), 0) AS total "
+            "FROM expenses WHERE user_id = ?",
+            (user_id,),
+        ).fetchone()
+        top = conn.execute(
+            "SELECT category FROM expenses WHERE user_id = ? "
+            "GROUP BY category ORDER BY SUM(amount) DESC LIMIT 1",
+            (user_id,),
+        ).fetchone()
+        return {
+            "count": row["count"],
+            "total": float(row["total"]),
+            "top_category": top["category"] if top else None,
+        }
+    finally:
+        conn.close()
+
+
 def seed_db():
     """Insert a demo user and sample expenses, only if no users exist yet."""
     conn = get_db()

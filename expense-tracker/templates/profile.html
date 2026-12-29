@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}{{ name }} — Spendly{% endblock %}
+
+{% block content %}
+
+<section class="profile-section">
+    <div class="profile-container">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+        <div class="auth-{{ 'success' if category == 'success' else 'error' }}">{{ message }}</div>
+        {% endfor %}
+        {% endwith %}
+
+        <header class="profile-header">
+            <span class="profile-avatar" aria-hidden="true">{{ name[:1] | upper }}</span>
+            <div>
+                <h1 class="profile-name">{{ name }}</h1>
+                {% if member_since %}
+                <p class="profile-since">Member since {{ member_since }}</p>
+                {% endif %}
+            </div>
+        </header>
+
+        <div class="profile-card">
+            <h2 class="profile-card-title">Account</h2>
+            <dl class="profile-details">
+                <div class="profile-detail">
+                    <dt>Name</dt>
+                    <dd>{{ name }}</dd>
+                </div>
+                <div class="profile-detail">
+                    <dt>Email</dt>
+                    <dd>{{ email }}</dd>
+                </div>
+            </dl>
+        </div>
+
+        <h2 class="profile-section-title">Spending summary</h2>
+        <div class="stat-grid">
+            <div class="stat-tile">
+                <span class="stat-label">Total spent</span>
+                <span class="stat-value">₹{{ "%.2f" | format(summary.total) }}</span>
+            </div>
+            <div class="stat-tile">
+                <span class="stat-label">Expenses</span>
+                <span class="stat-value">{{ summary.count }}</span>
+            </div>
+            <div class="stat-tile">
+                <span class="stat-label">Top category</span>
+                <span class="stat-value">{{ summary.top_category or "—" }}</span>
+            </div>
+        </div>
+
+        {% if summary.count == 0 %}
+        <p class="profile-empty">No expenses yet.</p>
+        {% endif %}
+
+    </div>
+</section>
+
+{% endblock %}

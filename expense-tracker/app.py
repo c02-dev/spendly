@@ -1,5 +1,7 @@
 import os
 import sqlite3
+from datetime import datetime
+from functools import wraps
 
 from flask import Flask, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
@@ -7,6 +9,7 @@ from werkzeug.security import check_password_hash
 from database.db import (
     create_user,
     get_db,
+    get_expense_summary,
     get_user_by_email,
     get_user_by_id,
     init_db,
@@ -33,6 +36,27 @@ def inject_current_user():
         session.clear()
         return {"current_user_name": None}
     return {"current_user_name": user["name"]}
+
+
+def login_required(view):
+    """Redirect to /login unless the session belongs to an existing user."""
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        user_id = session.get("user_id")
+        if user_id is None or get_user_by_id(user_id) is None:
+            session.clear()
+            flash("Please sign in to continue.", "error")
+            return redirect(url_for("login"))
+        return view(*args, **kwargs)
+    return wrapped
+
+
+def format_member_since(created_at):
+    """Turn 'YYYY-MM-DD HH:MM:SS' into 'Month YYYY', or None if unparseable."""
+    try:
+        return datetime.strptime(created_at, "%Y-%m-%d %H:%M:%S").strftime("%B %Y")
+    except (TypeError, ValueError):
+        return None
 
 
 # ------------------------------------------------------------------ #
@@ -129,13 +153,22 @@ def privacy():
     return render_template("privacy.html")
 
 
+@app.route("/profile")
+@login_required
+def profile():
+    user = get_user_by_id(session["user_id"])
+    return render_template(
+        "profile.html",
+        name=user["name"],
+        email=user["email"],
+        member_since=format_member_since(user["created_at"]),
+        summary=get_expense_summary(user["id"]),
+    )
+
+
 # ------------------------------------------------------------------ #
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
-
-@app.route("/profile")
-def profile():
-    return "Profile page — coming in Step 4"
 
 
 @app.route("/expenses/add")
