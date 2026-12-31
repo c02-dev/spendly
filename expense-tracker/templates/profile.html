@@ -55,6 +55,41 @@
 
         {% if summary.count == 0 %}
         <p class="profile-empty">No expenses yet.</p>
+        {% else %}
+        <h2 class="profile-section-title profile-section-gap">Spending by category</h2>
+        <ul class="profile-card category-list">
+            {% for row in category_totals %}
+            <li class="category-row">
+                <span class="category-name">{{ row.category }}</span>
+                <progress class="category-bar" value="{{ row.total }}" max="{{ summary.total }}" aria-label="{{ row.category }} share of total spending"></progress>
+                <span class="category-amount">₹{{ "%.2f" | format(row.total) }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+
+        <h2 class="profile-section-title" id="recent-expenses">Recent expenses</h2>
+        <div class="profile-card expense-table-card" role="region" aria-labelledby="recent-expenses" tabindex="0">
+            <table class="expense-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Date</th>
+                        <th scope="col">Description</th>
+                        <th scope="col">Category</th>
+                        <th scope="col" class="expense-amount">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for expense in expenses %}
+                    <tr>
+                        <td class="expense-date">{{ expense.date }}</td>
+                        <td>{{ expense.description or "—" }}</td>
+                        <td>{{ expense.category }}</td>
+                        <td class="expense-amount">₹{{ "%.2f" | format(expense.amount) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
         {% endif %}
 
     </div>

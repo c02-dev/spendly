@@ -109,7 +109,7 @@ def get_expense_summary(user_id):
         ).fetchone()
         top = conn.execute(
             "SELECT category FROM expenses WHERE user_id = ? "
-            "GROUP BY category ORDER BY SUM(amount) DESC LIMIT 1",
+            "GROUP BY category ORDER BY SUM(amount) DESC, category LIMIT 1",
             (user_id,),
         ).fetchone()
         return {
@@ -117,6 +117,32 @@ def get_expense_summary(user_id):
             "total": float(row["total"]),
             "top_category": top["category"] if top else None,
         }
+    finally:
+        conn.close()
+
+
+def get_recent_expenses(user_id, limit=10):
+    """Return this user's newest expenses, latest first."""
+    conn = get_db()
+    try:
+        return conn.execute(
+            "SELECT date, description, category, amount FROM expenses "
+            "WHERE user_id = ? ORDER BY date DESC, id DESC LIMIT ?",
+            (user_id, limit),
+        ).fetchall()
+    finally:
+        conn.close()
+
+
+def get_category_totals(user_id):
+    """Return (category, total) rows for this user, highest total first."""
+    conn = get_db()
+    try:
+        return conn.execute(
+            "SELECT category, SUM(amount) AS total FROM expenses "
+            "WHERE user_id = ? GROUP BY category ORDER BY total DESC, category",
+            (user_id,),
+        ).fetchall()
     finally:
         conn.close()
 
