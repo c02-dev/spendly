@@ -8,8 +8,10 @@ from werkzeug.security import check_password_hash
 
 from database.db import (
     create_user,
+    get_category_totals,
     get_db,
     get_expense_summary,
+    get_recent_expenses,
     get_user_by_email,
     get_user_by_id,
     init_db,
@@ -163,6 +165,8 @@ def profile():
         email=user["email"],
         member_since=format_member_since(user["created_at"]),
         summary=get_expense_summary(user["id"]),
+        category_totals=get_category_totals(user["id"]),
+        expenses=get_recent_expenses(user["id"]),
     )
 
 

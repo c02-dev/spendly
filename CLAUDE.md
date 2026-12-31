@@ -43,14 +43,14 @@ Tests live in `tests/`. `pytest.ini` puts the app folder on the import path. `te
 | 1 | Database setup | Done |
 | 2 | Registration | Done |
 | 3 | Login and logout | Done |
-| 4 | Profile page (`/profile`) | Not started (placeholder) |
-| 5 | Not yet defined | |
+| 4 | Profile page (`/profile`) | Done |
+| 5 | Backend connection (recent expenses and category breakdown on `/profile`) | In progress |
 | 6 | Not yet defined | |
 | 7 | Add expense (`/expenses/add`) | Not started (placeholder) |
 | 8 | Edit expense (`/expenses/<id>/edit`) | Not started (placeholder) |
 | 9 | Delete expense (`/expenses/<id>/delete`) | Not started (placeholder) |
 
-The landing page promises per-category and per-month breakdowns plus date-range filtering, which steps 5 and 6 likely cover. Update this table when a step is merged.
+The landing page also promises per-month breakdowns and date-range filtering, which step 6 likely covers. Update this table when a step is merged.
 
 ## Conventions
 
